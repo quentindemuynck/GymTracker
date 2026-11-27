@@ -93,3 +93,41 @@ db.exec('DROP TABLE IF EXISTS exercise_notes');
 
 // Lets seeding use INSERT OR IGNORE to stay idempotent as the quote list grows over time.
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_quotes_text ON quotes(text)');
+
+// --- Target weight history: lets the Progress page compare the initial target with the
+// current one. Triggers record every insert and every change of default_weight, so all
+// code paths (create, edit, copy, seed) are covered without touching each route.
+db.exec(`
+CREATE TABLE IF NOT EXISTS exercise_target_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+  weight REAL,
+  weight_unit TEXT NOT NULL DEFAULT 'kg',
+  recorded_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_target_history_exercise ON exercise_target_history(exercise_id, recorded_at);
+
+CREATE TRIGGER IF NOT EXISTS trg_exercise_target_insert AFTER INSERT ON exercises
+WHEN NEW.default_weight IS NOT NULL
+BEGIN
+  INSERT INTO exercise_target_history (exercise_id, weight, weight_unit, recorded_at)
+  VALUES (NEW.id, NEW.default_weight, NEW.weight_unit, COALESCE(NEW.created_at, datetime('now')));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_exercise_target_update AFTER UPDATE OF default_weight ON exercises
+WHEN NEW.default_weight IS NOT NULL AND (OLD.default_weight IS NULL OR NEW.default_weight <> OLD.default_weight)
+BEGIN
+  INSERT INTO exercise_target_history (exercise_id, weight, weight_unit, recorded_at)
+  VALUES (NEW.id, NEW.default_weight, NEW.weight_unit, datetime('now'));
+END;
+`);
+
+// Backfill exercises that existed before history tracking: their current target becomes
+// their starting point (dated at creation), so improvement is measured from here on.
+db.exec(`
+INSERT INTO exercise_target_history (exercise_id, weight, weight_unit, recorded_at)
+SELECT e.id, e.default_weight, e.weight_unit, e.created_at
+FROM exercises e
+WHERE e.default_weight IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM exercise_target_history h WHERE h.exercise_id = e.id)
+`);

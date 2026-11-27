@@ -588,3 +588,130 @@ button.small {
     display: none;
   }
 }
+
+/* --- Progress page --- */
+.range-picker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.progress-summary {
+  display: flex;
+  justify-content: space-around;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.progress-summary div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.progress-summary strong {
+  font-size: 1.4rem;
+}
+.progress-summary span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.chart-legend i {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.legend-target {
+  border-top: 2px dashed var(--text-muted);
+}
+.legend-logs {
+  height: 3px !important;
+  border-radius: 2px;
+}
+.progress-list {
+  display: grid;
+  gap: 10px;
+}
+.progress-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  min-width: 0;
+}
+.progress-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.progress-card h4 {
+  margin: 0;
+}
+.progress-card p {
+  margin: 4px 0 8px;
+}
+.pct-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.pct-badge {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.pct-badge.up {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.pct-badge.down {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+.pct-label {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.progress-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.chart-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.chart-label {
+  fill: var(--text-muted);
+  font-size: 10px;
+}
+.chart-target {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.chart-logs {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart-empty {
+  margin: 8px 0 4px;
+}

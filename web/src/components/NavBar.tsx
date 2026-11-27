@@ -18,6 +18,9 @@ export function NavBar() {
         <NavLink to="/tracker" className={({ isActive }) => (isActive ? 'active' : '')}>
           Tracker
         </NavLink>
+        <NavLink to="/progress" className={({ isActive }) => (isActive ? 'active' : '')}>
+          Progress
+        </NavLink>
         <NavLink to="/users" className={({ isActive }) => (isActive ? 'active' : '')}>
           Users
         </NavLink>

@@ -7,6 +7,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DayPage } from './pages/DayPage'
 import { TrackerPage } from './pages/TrackerPage'
+import { ProgressPage } from './pages/ProgressPage'
 import { TemplatesPage } from './pages/TemplatesPage'
 import { UsersPage } from './pages/UsersPage'
 import { UserProfilePage } from './pages/UserProfilePage'
@@ -46,6 +47,14 @@ function Shell() {
           element={
             <ProtectedRoute>
               <TrackerPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/progress"
+          element={
+            <ProtectedRoute>
+              <ProgressPage />
             </ProtectedRoute>
           }
         />

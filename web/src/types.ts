@@ -68,3 +68,28 @@ export interface Stats {
   totalSessions: number
   thisWeek: number
 }
+
+export interface ProgressPoint {
+  date: string
+  weight: number
+}
+
+export interface ExerciseProgress {
+  id: number
+  name: string
+  day_name: string
+  day_emoji: string
+  weight_unit: string
+  current_target: number | null
+  /** Target in effect just before the range started (null for all-time or if none). */
+  target_at_start: number | null
+  targets: ProgressPoint[]
+  /** Heaviest logged weight per day. */
+  logs: ProgressPoint[]
+}
+
+export interface ProgressResponse {
+  since: string | null
+  today: string
+  exercises: ExerciseProgress[]
+}

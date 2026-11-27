@@ -13,6 +13,57 @@ function findOwningDay(exercise) {
   return db.prepare('SELECT * FROM days WHERE id = ?').get(exercise.day_id);
 }
 
+// GET /api/exercises/progress?days=30 - my own exercises with target-weight history and my
+// logged weights (heaviest per day). `days` omitted or 0 = all time. Also returns the target
+// that was in effect at the start of the range, so the client can compute % change.
+router.get('/progress', (req, res) => {
+  const days = Math.max(0, Math.floor(Number(req.query.days) || 0));
+  const since = days
+    ? db.prepare("SELECT date('now', ?) AS d").get(`-${days} days`).d
+    : null;
+
+  const exercises = db
+    .prepare(
+      `SELECT e.*, d.name AS day_name, d.emoji AS day_emoji
+       FROM exercises e JOIN days d ON d.id = e.day_id
+       WHERE d.user_id = ?
+       ORDER BY d.day_order, d.id, e.exercise_order, e.id`
+    )
+    .all(req.user.id);
+
+  const historyStmt = db.prepare(
+    `SELECT date(recorded_at) AS date, weight FROM exercise_target_history
+     WHERE exercise_id = ? AND (? IS NULL OR date(recorded_at) >= ?)
+     ORDER BY recorded_at, id`
+  );
+  const priorStmt = db.prepare(
+    `SELECT weight FROM exercise_target_history
+     WHERE exercise_id = ? AND date(recorded_at) < ?
+     ORDER BY recorded_at DESC, id DESC LIMIT 1`
+  );
+  const logsStmt = db.prepare(
+    `SELECT date, MAX(weight) AS weight FROM exercise_logs
+     WHERE exercise_id = ? AND user_id = ? AND weight IS NOT NULL AND (? IS NULL OR date >= ?)
+     GROUP BY date ORDER BY date`
+  );
+
+  res.json({
+    since,
+    today: db.prepare("SELECT date('now') AS d").get().d,
+    exercises: exercises.map((e) => ({
+      id: e.id,
+      name: e.name,
+      day_name: e.day_name,
+      day_emoji: e.day_emoji,
+      weight_unit: e.weight_unit,
+      current_target: e.default_weight,
+      target_at_start: since ? priorStmt.get(e.id, since)?.weight ?? null : null,
+      targets: historyStmt.all(e.id, since, since),
+      logs: logsStmt.all(e.id, req.user.id, since, since),
+    })),
+  });
+});
+
 router.get('/:id', (req, res) => {
   const ex = findExercise(req.params.id);
   if (!ex) return res.status(404).json({ error: 'Exercise not found' });
